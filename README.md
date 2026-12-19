@@ -21,3 +21,7 @@ analytics.ts posts directly to PostHog’s capture endpoint. Without a project t
 Compare page loads (recorder_page_viewed), section exposure (download_section_viewed), platform choices (platform_selected), download intent (recorder_download_clicked) and guide exposure (setup_guide_viewed). Measure the fraction of page IDs with clicks by source and platform, plus processor choice drop-off. Visibility fires once per section at 15%. Blocking or network failures may undercount.
 
 A download click cannot confirm transfer, installation or activation. Tsenta would need separate consent-aware desktop instrumentation for first launch and first recording. Compare those aggregate outcomes during a controlled rollout.
+
+## Continuous deployment
+
+Vercel builds pushes to `main` and publishes successful builds at [the production site](https://tsenta-recorder-discovery.vercel.app). Run `npm test` and `npm run build` before pushing.
