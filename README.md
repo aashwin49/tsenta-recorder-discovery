@@ -1,27 +1,66 @@
-# Interview Recorder Guide
+# Tsenta Recorder Discovery — Independent Product Experiment
 
-Independent proposal for Tsenta. The supplied job description summary reports a gap between enthusiasm among desktop users and installation. The supplied QA notes describe weak website links, conflicting recording guidance and confusion with mobile. GitHub’s latest-release API confirmed the three desktop assets in [v0.1.7](https://github.com/tsenta/desktop-releases/releases/tag/v0.1.7). The adoption hypothesis still needs testing.
+[Live demo](https://tsenta-recorder-discovery.vercel.app) · [Try installer selection](https://tsenta-recorder-discovery.vercel.app/#download)
 
-A single page puts an installer within a few clicks of the product explanation and keeps permission guidance nearby. The recap is fictional. This site never accesses audio or records interviews.
+## Project overview
 
-## Run and check
+I built this prototype to explore the desktop recorder adoption problem described in Tsenta’s Founding Product Engineer job description. It is independent and has no affiliation with or endorsement from Tsenta.
 
-Use Node 24 LTS or newer and npm. Run `npm ci`, then `npm run dev`. For tests, stop the dev server and run `npm test` with Google Chrome installed. Playwright starts Vite on port 5173 and simulates different user agents. Run `npm run build` for strict TypeScript checks and a static production bundle. Preview with `npx vite preview`.
+## Problem
 
-## Architecture and deployment
+**Observed:** Tsenta publishes a [desktop interview recorder on GitHub](https://github.com/tsenta/desktop-releases/releases). In an independent QA walkthrough, I found no clear path from the website to those installers. Tsenta also has a [separate mobile app](https://tsenta.com/mobile).
 
-Vite bundles React, TypeScript, local Inter fonts, Lucide icons and Tailwind CSS. main.tsx holds the page, detection and platform state. Browser hints can be wrong, so visitors can override them. Mac processor selection is manual. Only Windows x64 is linked. Check [release metadata](https://api.github.com/repos/tsenta/desktop-releases/releases/latest) before updating the pinned version and corresponding tests. Tests check URLs without executing installers.
+**Hypothesis:** Visitors may overlook the recorder or mistake the mobile app for it. A direct path to the right installer could help more people reach their first recording.
 
-Import the source repository in Vercel, select the project root and Vite, and use npm run build with dist output. No server or database is required. Optionally copy .env.example to .env.local for development or configure those variables in Vercel before building. Use only a public PostHog project token and the matching regional ingestion host. Redeploy after changes. Check links and events on the preview before publishing.
+## Proposed solution
 
-## Measurement
+1. **Discover.** Explain the recorder’s value with a fictional interview recap.
+2. **Download.** Suggest an OS, let Mac users choose their processor and link directly to verified v0.1.7 installers for Apple Silicon, Intel or Windows x64.
+3. **Get started.** Show platform-specific installation steps, audio permissions and a reminder to obtain consent.
 
-analytics.ts posts directly to PostHog’s capture endpoint. Without a project token it does nothing. A random ID lasts one page load. No cookies, personal profiles, full URLs, interview data or automatic capture are used. Source tags from utm_source, ref or source are allowlisted to avoid forwarding arbitrary personal data. Other values become “other”. Review consent requirements and configure IP anonymization at ingestion before enabling analytics.
+This isolates one decision in the existing journey. Tsenta could test the download path without changing its recorder or redesigning onboarding.
 
-Compare page loads (recorder_page_viewed), section exposure (download_section_viewed), platform choices (platform_selected), download intent (recorder_download_clicked) and guide exposure (setup_guide_viewed). Measure the fraction of page IDs with clicks by source and platform, plus processor choice drop-off. Visibility fires once per section at 15%. Blocking or network failures may undercount.
+## Tech stack
 
-A download click cannot confirm transfer, installation or activation. Tsenta would need separate consent-aware desktop instrumentation for first launch and first recording. Compare those aggregate outcomes during a controlled rollout.
+React and TypeScript, Vite, Tailwind CSS, optional PostHog event capture over HTTP, Playwright and Vercel. The page runs entirely in the browser and never records audio.
 
-## Continuous deployment
+## Screenshots
 
-Vercel builds pushes to `main` and publishes successful builds at [the production site](https://tsenta-recorder-discovery.vercel.app). Run `npm test` and `npm run build` before pushing.
+![Desktop homepage with the illustrative recap](docs/screenshots/desktop.png)
+
+![Apple Silicon selected and macOS setup instructions](docs/screenshots/installer.png)
+
+<img src="docs/screenshots/mobile.png" width="300" alt="Mobile homepage with both navigation links">
+
+## Running locally
+
+Use Node.js 24 LTS or newer, npm and Google Chrome.
+
+```sh
+npm ci
+npm run dev
+```
+
+Open the local URL printed by Vite. No credentials are required. To enable analytics, copy `.env.example` to `.env.local`, set `VITE_POSTHOG_KEY` to a public project token and `VITE_POSTHOG_HOST` to the regional ingestion origin. Never put private keys in browser variables. The live demo has tracking disabled.
+
+Vercel builds pushes to `main` with `npm run build` and publishes `dist/`. Hash navigation needs no server rewrites. Recheck the pinned installer URLs before updating versions.
+
+## Testing
+
+Stop the dev server before running the suite. Playwright starts its own server on port 5173.
+
+```sh
+npm test
+npx tsc --noEmit
+npm run build
+```
+
+All nine Chrome tests passed, as did type checking and the production build. Browser QA covered direct links and refreshes, immediate processor selection, installer targets, unsupported devices, setup guidance, mobile navigation and overflow. The suite uses simulated platforms. Separate live checks confirmed the download links without executing installers.
+
+## What this prototype does not prove
+
+A download click signals intent. This page cannot confirm a successful installation or first recording. No external user testing has been conducted, and no lift in Tsenta’s installation conversion rate has been established.
+
+## Proposed next experiment
+
+Randomly show eligible desktop visitors either the current interview prep page or the same page with a recorder link. Measure **recorder discovery → download click → successful installation → first recording**. With consent, connect web events to installer completion and first-recording success without collecting interview content. Compare first recordings per eligible visitor within seven days across groups and inspect drop-off by OS.

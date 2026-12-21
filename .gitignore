@@ -7,3 +7,7 @@ test-results
 work
 
 outputs/
+
+.DS_Store
+playwright-report/
+*.log
